@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════
-   Project: Space Station — Retro CRT Stylesheet
+   The Oregon Trail (v1.4) — Retro CRT Stylesheet
    ═══════════════════════════════════════════════════════════════ */
 
 /* ── Reset & Base ──────────────────────────────────────────── */
@@ -289,8 +289,8 @@ body {
   width: 100%;
   max-width: 720px;
   display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
+  flex-direction: column;
+  gap: 0.75rem;
   justify-content: center;
   align-items: center;
 }
@@ -298,7 +298,17 @@ body {
 .control-group {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 0.5rem;
+}
+
+.control-row-selects {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 1rem;
 }
 
 .ctrl-btn {

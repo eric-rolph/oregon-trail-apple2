@@ -7,8 +7,9 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <title>The Oregon Trail v1.4 — Apple II Emulator</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231a130f'/%3E%3Crect x='10' y='12' width='44' height='32' rx='4' fill='%23050d05' stroke='%2355ff55' stroke-width='3'/%3E%3Cpath d='M18 34h28M22 26l6-6 6 6 8-8' fill='none' stroke='%2355ff55' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='24' cy='50' r='4' fill='%23ffb300'/%3E%3Ccircle cx='40' cy='50' r='4' fill='%23ffb300'/%3E%3C/svg%3E" />
   <meta name="description" content="Play the classic 1985 Apple II game The Oregon Trail v1.4 (MECC) in your browser." />
-  <meta name="theme-color" content="#0a0e1a" />
+  <meta name="theme-color" content="#1a130f" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Share+Tech+Mono&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet" />
@@ -57,7 +58,7 @@
 
     <!-- ── Controls ──────────────────────────────────── -->
     <section id="controls" aria-label="Emulator Controls">
-      <div class="control-group">
+      <div class="control-group control-actions">
         <button id="btn-reset" class="ctrl-btn" title="Reload emulator">
           <span class="btn-icon">⟲</span> RESET
         </button>
@@ -73,23 +74,25 @@
         </button>
         <input type="file" id="load-file-input" accept=".a2ts" style="display:none">
       </div>
-      <div class="control-group">
-        <label class="speed-label" for="speed-select">SPEED</label>
-        <select id="speed-select" class="ctrl-select">
-          <option value="1">1 MHz (authentic)</option>
-          <option value="2">2× Fast</option>
-          <option value="4">4× Turbo</option>
-          <option value="0">Unlimited</option>
-        </select>
-      </div>
-      <div class="control-group">
-        <label class="speed-label" for="color-select">DISPLAY</label>
-        <select id="color-select" class="ctrl-select">
-          <option value="color">Color</option>
-          <option value="green">Green Phosphor</option>
-          <option value="amber">Amber Phosphor</option>
-          <option value="white">White</option>
-        </select>
+      <div class="control-row-selects">
+        <div class="control-group">
+          <label class="speed-label" for="speed-select">SPEED</label>
+          <select id="speed-select" class="ctrl-select">
+            <option value="1">1 MHz (authentic)</option>
+            <option value="2">2× Fast</option>
+            <option value="4">4× Turbo</option>
+            <option value="0">Unlimited</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label class="speed-label" for="color-select">DISPLAY</label>
+          <select id="color-select" class="ctrl-select">
+            <option value="color">Color</option>
+            <option value="green">Green Phosphor</option>
+            <option value="amber">Amber Phosphor</option>
+            <option value="white">White</option>
+          </select>
+        </div>
       </div>
     </section>
 

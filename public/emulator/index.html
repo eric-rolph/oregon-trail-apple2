@@ -45,6 +45,19 @@
     <script type="text/javascript" src="js/onedrive.js"></script>
     <script type="text/javascript" src="js/google_api.js"></script>
     <script type="text/javascript" src="js/google_client.js"></script>
+    <!-- Disable Apple2TS optional local dev MCP bridge (/api/client/connect) in static hosting -->
+    <script>
+      (function () {
+        var origFetch = window.fetch;
+        window.fetch = function (input, init) {
+          var url = typeof input === "string" ? input : (input && input.url) || "";
+          if (url === "/api/client/connect" || url.endsWith("/api/client/connect")) {
+            return Promise.resolve({ ok: false, status: 204, json: function () { return Promise.resolve({}); } });
+          }
+          return origFetch.apply(this, arguments);
+        };
+      })();
+    </script>
     <title>Apple2TS</title>
     <script type="module" crossorigin src="./assets/index-Bmd5Cf8C.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-DiXmBL79.css">

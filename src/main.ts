@@ -1,32 +1,65 @@
 /**
- * Project: Space Station — Main Entry Point
- * Embeds Apple2TS emulator to play the game, with our premium CRT UI wrapper.
+ * The Oregon Trail (v1.4) — Main Entry Point
+ * Embeds Apple2TS emulator to play the game, with our retro CRT UI wrapper.
  */
 
-// ── Prairie Background ────────────────────────────────────
+// ── Prairie Dusk Background ─────────────────────────────────
 function initPrairie() {
   const c = document.getElementById('starfield') as HTMLCanvasElement;
   if (!c) return;
   const ctx = c.getContext('2d')!;
-  const resize = () => { c.width = innerWidth; c.height = innerHeight; };
+  const draw = () => {
+    const w = c.width;
+    const h = c.height;
+    const horizon = h * 0.68;
+
+    // Dusk sky gradient matching warm pioneer dark palette
+    const sky = ctx.createLinearGradient(0, 0, 0, horizon);
+    sky.addColorStop(0, '#120d0a');
+    sky.addColorStop(0.65, '#261a12');
+    sky.addColorStop(1, '#3d2817');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, horizon);
+
+    // Subtle twilight stars
+    ctx.fillStyle = 'rgba(255, 232, 195, 0.35)';
+    for (let i = 0; i < 60; i++) {
+      const sx = ((i * 197) % 1000) / 1000 * w;
+      const sy = ((i * 353) % 1000) / 1000 * (horizon * 0.72);
+      const r = (i % 3 === 0) ? 1.4 : 0.8;
+      ctx.beginPath();
+      ctx.arc(sx, sy, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Distant prairie ridge silhouettes
+    ctx.fillStyle = '#241810';
+    ctx.beginPath();
+    ctx.moveTo(0, horizon);
+    ctx.lineTo(w * 0.18, horizon - h * 0.14);
+    ctx.lineTo(w * 0.38, horizon - h * 0.04);
+    ctx.lineTo(w * 0.62, horizon - h * 0.12);
+    ctx.lineTo(w * 0.82, horizon - h * 0.18);
+    ctx.lineTo(w, horizon - h * 0.06);
+    ctx.lineTo(w, horizon);
+    ctx.closePath();
+    ctx.fill();
+
+    // Dark prairie ground
+    const ground = ctx.createLinearGradient(0, horizon, 0, h);
+    ground.addColorStop(0, '#1c2416');
+    ground.addColorStop(1, '#120f0b');
+    ctx.fillStyle = ground;
+    ctx.fillRect(0, horizon, w, h - horizon);
+  };
+
+  const resize = () => {
+    c.width = innerWidth;
+    c.height = innerHeight;
+    draw();
+  };
   resize();
   addEventListener('resize', resize);
-  
-  // Draw a simple static prairie landscape
-  ctx.fillStyle = '#87CEEB'; // Sky blue
-  ctx.fillRect(0, 0, c.width, c.height * 0.6);
-  
-  ctx.fillStyle = '#8B4513'; // Saddle brown mountains
-  ctx.beginPath();
-  ctx.moveTo(0, c.height * 0.6);
-  ctx.lineTo(c.width * 0.2, c.height * 0.4);
-  ctx.lineTo(c.width * 0.5, c.height * 0.6);
-  ctx.lineTo(c.width * 0.8, c.height * 0.3);
-  ctx.lineTo(c.width, c.height * 0.6);
-  ctx.fill();
-
-  ctx.fillStyle = '#2E8B57'; // Sea green grass
-  ctx.fillRect(0, c.height * 0.6, c.width, c.height * 0.4);
 }
 
 // ── Status Updater ──────────────────────────────────────────
@@ -58,9 +91,9 @@ async function boot() {
   const screen = document.getElementById('screen') as HTMLCanvasElement;
 
   try {
-    // Verify disk images are accessible
-    setStatus('Verifying disk images…');
-    const checkA = await fetch('/disks/oregon_trail.woz', { method: 'HEAD' });
+    // Verify disk image is accessible
+    setStatus('Verifying disk image…');
+    const checkA = await fetch('/disks/oregon_trail.dsk', { method: 'HEAD' });
     
     if (!checkA.ok) {
       throw new Error('Disk image not found on server');
@@ -158,7 +191,7 @@ async function boot() {
         'white': 'white',
       };
       
-      const speedSelect = document.getElementById('speed-select') as HTMLSelectElement;
+      const speedSelect = document.getElementById('speed-select') as HTMLSelectElement | null;
       const speedMap: Record<string, string> = {
         '1': 'normal',
         '2': 'two',
@@ -180,7 +213,7 @@ async function boot() {
         '0': 'warp',
       };
       
-      const colorSelect = document.getElementById('color-select') as HTMLSelectElement;
+      const colorSelect = document.getElementById('color-select') as HTMLSelectElement | null;
       const colorMap: Record<string, string> = {
         'color': 'color',
         'green': 'green',

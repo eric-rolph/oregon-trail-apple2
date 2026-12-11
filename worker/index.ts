@@ -1,5 +1,5 @@
 /**
- * Project: Space Station — Cloudflare Worker Entry Point
+ * The Oregon Trail (v1.4) — Cloudflare Worker Entry Point
  *
  * This is a thin shim. The static assets binding (ASSETS) handles
  * serving index.html, JS bundles, .dsk disk images, etc.

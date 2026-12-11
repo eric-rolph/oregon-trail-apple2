@@ -1,5 +1,5 @@
 # ═══════════════════════════════════════════════════════════════
-#  Project: Space Station — CI/CD Pipeline
+#  The Oregon Trail (v1.4) — CI/CD Pipeline
 #  Build the Vite frontend + deploy to Cloudflare Workers
 # ═══════════════════════════════════════════════════════════════
 name: Deploy to Cloudflare Workers

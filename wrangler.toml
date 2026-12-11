@@ -1,5 +1,5 @@
 # ──────────────────────────────────────────────────────────────
-#  Project: Space Station — Cloudflare Worker Config
+#  The Oregon Trail (v1.4) — Cloudflare Worker Config
 #  Serves the static Vite build (HTML + JS + WASM + .dsk assets)
 # ──────────────────────────────────────────────────────────────
 
