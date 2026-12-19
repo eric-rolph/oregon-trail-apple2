@@ -6,7 +6,9 @@ name: Deploy to Cloudflare Workers
 
 on:
   push:
-    branches: [main]
+    branches: [master]
+  pull_request:
+    branches: [master]
   workflow_dispatch:          # Allow manual runs from the Actions tab
 
 permissions:
@@ -34,12 +36,17 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # ── Typecheck ─────────────────────────────────────────────
+      - name: Typecheck
+        run: npx tsc --noEmit
+
       # ── Build ─────────────────────────────────────────────────
       - name: Build production bundle
         run: npm run build
 
       # ── Deploy ────────────────────────────────────────────────
       - name: Deploy to Cloudflare Workers
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}

@@ -69,6 +69,30 @@ function setStatus(msg: string) {
 }
 
 // ── Build the emulator URL ──────────────────────────────────
+const COLOR_MAP: Record<string, string> = {
+  color: 'color',
+  green: 'green',
+  amber: 'amber',
+  white: 'white',
+};
+
+const SPEED_MAP: Record<string, string> = {
+  '1': 'normal',
+  '2': 'two',
+  '4': 'fast',
+  '0': 'warp',
+};
+
+function getSelectedColor(): string {
+  const colorSelect = document.getElementById('color-select') as HTMLSelectElement | null;
+  return (colorSelect && COLOR_MAP[colorSelect.value]) || 'color';
+}
+
+function getSelectedSpeed(): string {
+  const speedSelect = document.getElementById('speed-select') as HTMLSelectElement | null;
+  return (speedSelect && SPEED_MAP[speedSelect.value]) || 'normal';
+}
+
 function getEmulatorURL(color = 'color', speed = 'normal'): string {
   const origin = window.location.origin;
   const diskURL = `${origin}/disks/oregon_trail.dsk`;
@@ -107,9 +131,28 @@ async function boot() {
     setStatus('Loading Apple IIe emulator…');
     
     // Build the emulator URL and load it
-    const emulatorURL = getEmulatorURL();
+    let loadedColor = getSelectedColor();
+    let loadedSpeed = getSelectedSpeed();
+    let emulatorReady = false;
+    const emulatorURL = getEmulatorURL(loadedColor, loadedSpeed);
     console.log('[OregonTrail] Emulator URL:', emulatorURL);
     
+    const applyEmulatorParameters = () => {
+      const color = getSelectedColor();
+      const speed = getSelectedSpeed();
+      if (emulatorReady && emulatorFrame.contentWindow) {
+        emulatorFrame.contentWindow.postMessage(
+          {
+            type: 'updateParameters',
+            params: { color, speed },
+          },
+          window.location.origin
+        );
+        loadedColor = color;
+        loadedSpeed = speed;
+      }
+    };
+
     // Show the iframe, hide the canvas placeholder
     screen.style.display = 'none';
     emulatorFrame.style.display = 'block';
@@ -117,6 +160,10 @@ async function boot() {
     
     // Wait for iframe to load
     emulatorFrame.addEventListener('load', () => {
+      emulatorReady = true;
+      if (getSelectedColor() !== loadedColor || getSelectedSpeed() !== loadedSpeed) {
+        applyEmulatorParameters();
+      }
       setStatus('Apple IIe booting from disk…');
       setTimeout(() => {
         overlay.classList.add('hidden');
@@ -131,7 +178,10 @@ async function boot() {
 
     // ── Control buttons ────────────────────────────────────
     document.getElementById('btn-reset')?.addEventListener('click', () => {
-      emulatorFrame.src = getEmulatorURL();
+      emulatorReady = false;
+      loadedColor = getSelectedColor();
+      loadedSpeed = getSelectedSpeed();
+      emulatorFrame.src = getEmulatorURL(loadedColor, loadedSpeed);
       led.classList.add('active');
       setTimeout(() => led.classList.remove('active'), 2000);
     });
@@ -153,7 +203,8 @@ async function boot() {
     });
 
     fileInput?.addEventListener('change', (e) => {
-      const file = (e.target as HTMLInputElement).files?.[0];
+      const input = e.target as HTMLInputElement;
+      const file = input.files?.[0];
       if (file && emulatorFrame.contentWindow) {
         const reader = new FileReader();
         reader.onload = (event) => {
@@ -170,6 +221,7 @@ async function boot() {
         };
         reader.readAsArrayBuffer(file);
       }
+      input.value = '';
     });
 
     document.getElementById('btn-fullscreen')?.addEventListener('click', () => {
@@ -181,48 +233,14 @@ async function boot() {
       }
     });
 
-    // Color mode selector — rebuild URL with new color param
-    document.getElementById('color-select')?.addEventListener('change', (e) => {
-      const mode = (e.target as HTMLSelectElement).value;
-      const colorMap: Record<string, string> = {
-        'color': 'color',
-        'green': 'green',
-        'amber': 'amber',
-        'white': 'white',
-      };
-      
-      const speedSelect = document.getElementById('speed-select') as HTMLSelectElement | null;
-      const speedMap: Record<string, string> = {
-        '1': 'normal',
-        '2': 'two',
-        '4': 'fast',
-        '0': 'warp',
-      };
-      const speedVal = speedSelect ? speedMap[speedSelect.value] : 'normal';
-      
-      emulatorFrame.src = getEmulatorURL(colorMap[mode] || 'color', speedVal || 'normal');
+    // Color mode selector — update live without rebooting emulator
+    document.getElementById('color-select')?.addEventListener('change', () => {
+      applyEmulatorParameters();
     });
 
-    // Speed selector
-    document.getElementById('speed-select')?.addEventListener('change', (e) => {
-      const speedVal = (e.target as HTMLSelectElement).value;
-      const speedMap: Record<string, string> = {
-        '1': 'normal',
-        '2': 'two',
-        '4': 'fast',
-        '0': 'warp',
-      };
-      
-      const colorSelect = document.getElementById('color-select') as HTMLSelectElement | null;
-      const colorMap: Record<string, string> = {
-        'color': 'color',
-        'green': 'green',
-        'amber': 'amber',
-        'white': 'white',
-      };
-      const colorVal = colorSelect ? colorMap[colorSelect.value] : 'color';
-
-      emulatorFrame.src = getEmulatorURL(colorVal || 'color', speedMap[speedVal] || 'normal');
+    // Speed selector — update live without rebooting emulator
+    document.getElementById('speed-select')?.addEventListener('change', () => {
+      applyEmulatorParameters();
     });
 
     // Focus the iframe when clicking the monitor area
