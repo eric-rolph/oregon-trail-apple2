@@ -18,8 +18,3 @@ binding    = "ASSETS"
 # Observability
 [observability]
 enabled = true
-
-# ── Optional: custom domain ──────────────────────────────────
-# [[routes]]
-# pattern     = "spacestation.yourdomain.com"
-# custom_domain = true

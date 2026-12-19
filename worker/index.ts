@@ -34,8 +34,13 @@ export default {
     if (url.pathname.endsWith('.dsk')) {
       const assetResponse = await env.ASSETS.fetch(request);
       const headers = new Headers(assetResponse.headers);
-      headers.set('Content-Type', 'application/octet-stream');
-      headers.set('Cache-Control', 'public, max-age=31536000, immutable');
+      headers.set('X-Content-Type-Options', 'nosniff');
+      if (assetResponse.ok) {
+        headers.set('Content-Type', 'application/octet-stream');
+        headers.set('Cache-Control', 'public, max-age=31536000, immutable');
+      } else if (assetResponse.status >= 400) {
+        headers.set('Cache-Control', 'no-store');
+      }
       Object.entries(corsHeaders).forEach(([k, v]) => headers.set(k, v));
       return new Response(assetResponse.body, {
         status: assetResponse.status,
