@@ -1,36 +1,39 @@
-# The Oregon Trail (v1.4) — Apple II Emulator
+# The Oregon Trail (v1.4) - Apple II Emulator
 
-A modern, browser-based emulator portal for the iconic 1985 Apple II game **The Oregon Trail**, originally produced by MECC. 
-
-This project provides a fully playable version of the game directly in the browser, featuring a custom pioneer-themed UI and persistent save/load state functionality. This specific instance is running Version 1.4 of the game.
+Play **The Oregon Trail** (v1.4, MECC, 1985) in the browser using an embedded Apple IIe emulator.
 
 ## Features
-- **In-Browser Play:** No installation or extra software required. Just open the page and travel the trail.
-- **Custom Theming:** A dynamic, immersive prairie-themed UI featuring a thematic landscape background, earth tones, phosphor green terminal aesthetic, and authentic CRT styling.
-- **Save/Load Functionality:** Persistent save states allowing you to rest along the trail and pick up your game exactly where you left off.
-- **Seamless Loading:** The game disk automatically boots, bringing you straight into the MECC loading screen without having to manually insert or swap disks.
 
-## Technologies Used
-- **Emulator Core:** [Apple2TS](https://github.com/chris-torrence/apple2ts) - A TypeScript-based Apple II emulator.
-- **Hosting:** [Cloudflare Workers](https://workers.cloudflare.com)
-- **Frontend:** Vanilla HTML/CSS/JS (TypeScript) with Vite.
+- **Auto-booting disk image:** Loads `public/disks/oregon_trail.dsk` straight into the Apple IIe emulator with no manual disk insertion.
+- **CRT display & speed controls:** Prairie dusk UI with a scanline CRT bezel, display modes (Color, Green Phosphor, Amber Phosphor, White), CPU speed presets (1 MHz, 2x, 4x, Unlimited), reset, and fullscreen.
+- **Save and load states:** Export machine snapshots as `.a2ts` files (RAM, CPU registers, and disk changes) and reload them later.
+- **Keyboard controls:** `0-9` for menu selections, `Enter`/`Space` to confirm, `Y`/`N` for yes/no prompts, and `Ctrl+Shift+R` to reset the Apple IIe.
 
-## Architecture & How It Works
-This project uses an elegant serverless architecture that combines static edge hosting with cross-origin iframe communication.
+## Stack
 
-- **Hosting & Edge Delivery:** There is no traditional backend server. The project is built using Vite into static assets (HTML/CSS/JS and disk images) and deployed to Cloudflare Workers. Cloudflare serves these files instantly from the edge.
-- **Apple2TS Integration:** A pre-compiled version of the [Apple2TS](https://github.com/chris-torrence/apple2ts) emulator lives in the `public/emulator/` directory. The main application embeds this emulator within an `<iframe>`.
-- **Disk Injection:** The emulator is initialized by passing a dynamic URL fragment (e.g., `#https://[site]/disks/oregon_trail.dsk`). The Apple2TS iframe parses this fragment, downloads the `.dsk` file from the edge, and mounts it directly into the virtual floppy drive.
-- **Bi-directional Communication:** The custom UI communicates with the isolated emulator via the `postMessage` API. When saving, the UI requests a state snapshot from the iframe, which serializes the RAM, CPU registers, and disk modifications, allowing the UI to download it as a `.a2ts` file. During loading, the UI posts this file back into the iframe to instantly restore the machine state.
+- **Emulator core:** [Apple2TS](https://github.com/chris-torrence/apple2ts) (TypeScript Apple II emulator)
+- **Frontend:** TypeScript, HTML, CSS, Vite
+- **Hosting:** [Cloudflare Workers](https://workers.cloudflare.com) static assets
+
+## How It Works
+
+- **Static edge delivery:** Vite builds the frontend and copies `public/` (the pre-built Apple2TS bundle and `.dsk` image) into `dist/`. A thin Cloudflare Worker (`worker/index.ts`) serves files from the `ASSETS` binding and adds CORS and immutable cache headers for `.dsk` requests.
+- **Emulator & disk mounting:** `src/main.ts` embeds `public/emulator/index.html` in an `<iframe>` configured for an enhanced Apple IIe (`machine=apple2ee`, `appmode=embed`) and passes the disk URL in the hash fragment (`#https://<host>/disks/oregon_trail.dsk`).
+- **Save/load messaging:** The page uses `window.postMessage` (`saveState` and `loadState`) to download and restore `.a2ts` snapshots across the iframe boundary.
 
 ## Local Development
-1. Clone the repository.
-2. Install dependencies: `npm install`
-3. Start the development server: `npm run dev`
-4. Build for production: `npm run build`
-5. Deploy to Cloudflare Workers: `npm run deploy`
+
+```bash
+npm install
+npm run dev          # Vite dev server
+npm run dev:worker   # Local Cloudflare Worker via Wrangler
+npm run build        # Build static assets to dist/
+npm run preview      # Preview the production build
+npm run deploy       # Build and deploy with wrangler.toml
+```
 
 ## Credits
-- Emulated using [Apple2TS](https://github.com/chris-torrence/apple2ts).
-- Game preservation provided by the [Internet Archive](https://archive.org).
+
+- Emulated with [Apple2TS](https://github.com/chris-torrence/apple2ts).
+- Disk preservation by the [Internet Archive](https://archive.org).
 - Original game developed by Don Rawitsch, Bill Heinemann, and Paul Dillenberger in 1971, and produced by MECC in 1985.
