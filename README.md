@@ -2,6 +2,8 @@
 
 Play **The Oregon Trail** (v1.4, MECC, 1985) in the browser using an embedded Apple IIe emulator.
 
+To play it from this repository, [run it on your own computer](#local-development). You need [Node.js](https://nodejs.org).
+
 ## Features
 
 - **Auto-booting disk image:** Loads `public/disks/oregon_trail.dsk` straight into the Apple IIe emulator with no manual disk insertion.
@@ -25,9 +27,9 @@ Play **The Oregon Trail** (v1.4, MECC, 1985) in the browser using an embedded Ap
 
 ```bash
 npm install
-npm run dev          # Vite dev server
-npm run dev:worker   # Local Cloudflare Worker via Wrangler
+npm run dev          # Start the game and open http://localhost:3000
 npm run build        # Build static assets to dist/
+npm run dev:worker   # Local Cloudflare Worker via Wrangler (build first)
 npm run preview      # Preview the production build
 npm run deploy       # Build and deploy with wrangler.toml
 ```
